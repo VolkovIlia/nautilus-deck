@@ -12,6 +12,7 @@ Nautilus Deck is an independent project. NautilusTrader, MOEX, T-Bank and Tradin
 
 The following components retain their own licenses.
 
+- [clsx](licenses/clsx.txt), [fancy-canvas](licenses/fancy-canvas.txt) and the [Vite runtime](licenses/vite.txt) use the MIT license. The web build includes a `THIRD_PARTY.txt` file.
 - [Svelte](licenses/svelte.txt) and [Lucide](licenses/lucide.txt) are used in the web UI and the offline order preview.
 - [Lightweight Charts™ by TradingView](https://www.tradingview.com/) © 2026 TradingView, Inc. is distributed under [Apache 2.0](licenses/lightweight-charts.txt).
 - [Inter](licenses/inter.txt) and [IBM Plex Mono](licenses/ibm-plex-mono.txt) are distributed under the SIL Open Font License.

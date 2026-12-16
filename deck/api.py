@@ -25,7 +25,6 @@ from fastapi import (
 )
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, SecretStr
 
 from . import (
@@ -39,6 +38,7 @@ from . import (
     versions,
 )
 from . import runtime as rt
+from .web_assets import WebAssets
 from .adapters import adapter, adapters, client
 from .market_snapshot import normalize as market_snapshot
 from .reconcile import compare, matches_recovery, quotation, startup_verdict, statement
@@ -1407,4 +1407,4 @@ async def command(q: Command, req: Request):
         return result
 
 
-app.mount("/", StaticFiles(directory=base / "web/dist", html=True, check_dir=False))
+app.mount("/", WebAssets(base))

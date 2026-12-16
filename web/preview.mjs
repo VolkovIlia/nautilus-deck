@@ -1,3 +1,4 @@
+import { notices as bundledNotices } from './notices.mjs'
 // Bundle just the order viewer and synthetic data. Never load a server's state directory.
 import { build } from 'vite'
 import { execFileSync } from 'node:child_process'
@@ -33,8 +34,9 @@ const result = await build({
 const { output } = Array.isArray(result) ? result[0] : result
 const js = output.find((x) => x.type === 'chunk').code.replace(/<\/script/gi, '<\\/script')
 const css = output.find((x) => x.fileName.endsWith('.css')).source
-const notices = ['LICENSE', 'COPYING', 'licenses/svelte.txt', 'licenses/lucide.txt']
+const notices = ['LICENSE', 'COPYING']
   .map((file) => readFileSync(resolve(root, file), 'utf8'))
+  .concat(bundledNotices(output, true))
   .join('\n')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;')
 writeFileSync(

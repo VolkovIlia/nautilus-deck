@@ -2,6 +2,10 @@
 set -eu
 umask 077
 cd "$(dirname "$0")/.."
+# Never rebuild a packaged UI over its verified manifest.
+if [ "$#" = 0 ] && { [ -e RELEASE ] || [ -e WEB-SHA256SUMS ]; }; then
+    set -- --prebuilt
+fi
 case "${1:-}" in
     --prebuilt)
         test -s RELEASE && test -s WEB-SHA256SUMS && test -s web/dist/index.html || {
@@ -29,6 +33,7 @@ if [ "${1:-}" = --prebuilt ]; then
     uv pip install --python .venv/bin/python --only-binary=:all: -r requirements.lock
     .venv/bin/python -I deploy/check_native.py .venv/lib
     .venv/bin/python -I -c 'import argon2, cryptography.fernet, fastapi, httpx, psycopg, pyotp, qrcode, uvicorn, uvloop'
+    .venv/bin/python -IB deck/web_assets.py
 else
     uv pip install --python .venv/bin/python -r requirements.lock
     npm --prefix web ci --include=dev

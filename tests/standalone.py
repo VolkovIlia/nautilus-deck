@@ -10,13 +10,25 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def verify(page):
+def verify(page, packaged):
     url = "http://127.0.0.1:8787"
     page.set_default_timeout(15000)
     page.goto(url)
     initial = page.request.get(url + "/api/v1/state").json()
     assert initial["system"]["engines"] == ["standard"]
     assert not initial["live"]
+    if packaged:
+        notices = page.request.get(url + "/THIRD_PARTY.txt")
+        assert notices.ok
+        for library in (
+            "svelte",
+            "clsx",
+            "@lucide/svelte",
+            "fancy-canvas",
+            "lightweight-charts",
+            "vite",
+        ):
+            assert library in notices.text().splitlines()
     page.locator(".bots .botrow").first.click()
     dialog = page.locator("form.dialog")
     assert dialog.get_by_label("Движок").input_value() == "standard"
@@ -106,7 +118,7 @@ def check(root):
                 time.sleep(0.1)
             else:
                 raise TimeoutError("Demo failed to start")
-            verify(page)
+            verify(page, (root / "RELEASE").is_file())
         finally:
             browser.close()
             server.terminate()

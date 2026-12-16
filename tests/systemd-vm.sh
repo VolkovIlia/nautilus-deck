@@ -53,11 +53,8 @@ venv="$app/.venv"
 mkdir -p "$venv/bin"
 ln -s /opt/python/bin/python3.14 "$venv/bin/python"
 printf 'home = /opt/python/bin\ninclude-system-site-packages = false\nversion = 3.14\n' >"$venv/pyvenv.cfg"
-# Minimal cloud images lack the system libpq used by the regular x86 installation.
-pq=$(sed -n 's/^psycopg==\([0-9.]*\)$/\1/p' "$app/requirements.lock")
-test -n "$pq"
 uv pip install --python-version 3.14 --python-platform "$platform" --only-binary=:all: --link-mode copy \
-    --target "$venv/lib/python3.14/site-packages" -r "$app/requirements.lock" "psycopg-binary==$pq"
+    --target "$venv/lib/python3.14/site-packages" -r "$app/requirements.lock"
 python3 -IB "$app/deploy/check_native.py" --arch "$arch" "$venv/lib"
 size=$(du -sm payload | cut -f1)
 truncate -s "$((size + 512))M" opt.img

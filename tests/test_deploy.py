@@ -23,7 +23,8 @@ def test_cross_architecture_check(tmp_path):
         verify(tmp_path, "aarch64", True)
 
 
-def test_prebuilt_rejects_bad_assets_before_install(tmp_path):
+@pytest.mark.parametrize("args", [[], ["--prebuilt"]])
+def test_prebuilt_rejects_bad_assets_before_install(tmp_path, args):
     (tmp_path / "deploy").mkdir()
     script = tmp_path / "deploy/install.sh"
     script.write_bytes((ROOT / "deploy/install.sh").read_bytes())
@@ -32,7 +33,7 @@ def test_prebuilt_rejects_bad_assets_before_install(tmp_path):
     (tmp_path / "RELEASE").write_text("test")
     (tmp_path / "WEB-SHA256SUMS").write_text("a" * 64 + "  web/dist/index.html\n")
     result = subprocess.run(
-        ["sh", str(script), "--prebuilt"],
+        ["sh", str(script), *args],
         capture_output=True,
         env=dict(os.environ, LC_ALL="C"),
     )
