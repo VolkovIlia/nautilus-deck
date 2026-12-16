@@ -1,0 +1,28 @@
+[Unit]
+Description=Nautilus Deck external health alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deck
+WorkingDirectory=/opt/nautilus-deck
+RuntimeDirectory=deck-watch
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+Environment=DECK_WATCH_DIR=/run/deck-watch
+EnvironmentFile=/etc/deck-watch.env
+ExecStart=/opt/nautilus-deck/.venv/bin/python -m deck.watch
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=-/var/lib/deck -/etc/nautilus-deck
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target

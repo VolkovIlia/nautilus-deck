@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+cryptography
+argon2-cffi
+pyotp
+qrcode
+httpx
+psycopg
+psycopg-binary; sys_platform == "linux" and (platform_machine == "aarch64" or platform_machine == "x86_64")

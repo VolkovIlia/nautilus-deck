@@ -1,0 +1,17 @@
+[Unit]
+Description=Nautilus Deck offline installation check
+
+[Service]
+Type=oneshot
+User=deck
+WorkingDirectory=/opt/nautilus-deck
+EnvironmentFile=/etc/nautilus-deck.env
+ExecStart=/opt/nautilus-deck/.venv/bin/python -IB deploy/preflight.py
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/deck
+LimitCORE=0
