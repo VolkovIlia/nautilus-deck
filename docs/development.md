@@ -20,6 +20,7 @@ node --experimental-strip-types tests/scope.mjs
 node --experimental-strip-types tests/order_levels.mjs
 node --experimental-strip-types tests/schedule.mjs
 node --experimental-strip-types tests/unconfirmed.mjs
+npm --prefix web ci --include=dev
 (cd web && node_modules/.bin/svelte-check && npm run build)
 .venv/bin/python tests/browser.py
 .venv/bin/python tests/owner_browser.py

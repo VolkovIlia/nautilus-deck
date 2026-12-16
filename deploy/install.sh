@@ -35,8 +35,12 @@ if [ "${1:-}" = --prebuilt ]; then
     .venv/bin/python -I -c 'import argon2, cryptography.fernet, fastapi, httpx, psycopg, pyotp, qrcode, uvicorn, uvloop'
     .venv/bin/python -IB deck/web_assets.py
 else
+    echo 'Installing Python dependencies...'
     uv pip install --python .venv/bin/python -r requirements.lock
-    npm --prefix web ci --include=dev
+    echo 'Installing web build dependencies...'
+    npm --prefix web ci --omit=dev --prefer-offline --no-audit --no-fund \
+        --no-progress --loglevel=http --fetch-retries=1 --fetch-timeout=60000
+    echo 'Building the web UI...'
     npm --prefix web run build
 fi
 fork=${FORK:-"$(dirname "$PWD")/nautilus_trader-moex-tbank"}
