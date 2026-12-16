@@ -883,7 +883,17 @@ def send(q, r):
     with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
         sock.settimeout(0.3)
         try:
-            sock.sendto(json.dumps(packet).encode(), str(state / r["id"] / "control"))
+            # Linux sun_path holds 107 pathname bytes. Pin the run directory
+            # without changing the API process's working directory.
+            directory = os.open(
+                state / r["id"], os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW
+            )
+            try:
+                sock.sendto(
+                    json.dumps(packet).encode(), f"/proc/self/fd/{directory}/control"
+                )
+            finally:
+                os.close(directory)
         except OSError:
             db.execute(
                 "UPDATE dispatch SET stage='unsent',completed=? WHERE id=? AND stage='pending'",

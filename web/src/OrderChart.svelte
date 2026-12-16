@@ -15,14 +15,14 @@
   $: all = run.candles || []
   $: training = run.mode === 'Training'
   $: history = run.mode === 'Backtest'
-  $: endpoint = Number(order.updated) / 1e9
+  $: endpoint = Number(order?.updated) / 1e9
   $: anchor = all.findIndex((b: any) => b[0] >= endpoint)
   $: maxCount = width < 480 ? 39 : 69
   $: end = history && anchor >= 0 ? Math.min(all.length, Math.max(maxCount, anchor + 10)) : all.length
   $: rows = all.slice(Math.max(0, end - maxCount), end)
   // A minute bid bar is not the hourly trade bar evaluated by the strategy.
   $: signalAt =
-    order.decision?.close && (history || training) ? Math.floor(Number(order.decision.ns) / 1e9) : null
+    order?.decision?.close && (history || training) ? Math.floor(Number(order.decision.ns) / 1e9) : null
   $: signalIndex =
     signalAt == null
       ? -1
@@ -30,26 +30,29 @@
   $: H = width < 480 ? 188 : 227
   $: digits = Math.max(
     2,
-    ...[run.price_step, order.price, ...rows.map((b: any) => b[4])].map((v) =>
+    ...[run.price_step, order?.price, ...rows.map((b: any) => b[4])].map((v) =>
       Math.min(9, String(v).split('.')[1]?.length || 0),
     ),
   )
   $: gutter = Math.max(
     65,
-    13 + Math.max($format.price(order.price).length, $format.num(hi, digits).length) * 7,
+    13 +
+      Math.max(order?.price ? $format.price(order.price).length : 0, $format.num(hi, digits).length) * 7,
   )
-  $: W = Math.max(120, width - gutter)
+  $: W = Math.max(120, width - gutter - 9)
   $: step = W / Math.max(1, rows.length)
   $: until = rows.length ? rows.at(-1)[0] + (history ? 3600 : training ? 1 : 60) : 0
-  $: context = chartLevels(order, siblings, rows[0]?.[0] ?? 0, until, single)
-  $: hi = Math.max(...rows.map((b: any) => +b[2]), ...context.values, +order.price)
-  $: lo = Math.min(...rows.map((b: any) => +b[3]), ...context.values, +order.price || Infinity)
+  $: context = order
+    ? chartLevels(order, siblings, rows[0]?.[0] ?? 0, until, single)
+    : { levels: [], values: [], total: 0 }
+  $: hi = Math.max(...rows.map((b: any) => +b[2]), ...context.values, +order?.price || -Infinity)
+  $: lo = Math.min(...rows.map((b: any) => +b[3]), ...context.values, +order?.price || Infinity)
   $: range = Math.max(hi - lo, 10 * 10 ** -digits)
   $: y = (n: number) => 24 + ((hi - n) / range) * (H - 48)
-  $: line = y(+order.price)
+  $: line = order?.price ? y(+order.price) : -Infinity
   $: latest = rows.at(-1)
   $: lastY = latest ? y(+latest[4]) : -1
-  $: color = order.side === 'BUY' ? '#00dbc1' : '#ff8294'
+  $: color = order?.side === 'BUY' ? '#00dbc1' : '#ff8294'
   $: xAt = (ts: number) =>
     ts >= until ? W : Math.max(0, (rows.findLastIndex((b: any) => b[0] <= ts) + 0.5) * step)
   $: labelY =
@@ -67,7 +70,9 @@
 <div class="plot" bind:clientWidth={width}>
   {#if rows.length}
     <div class="ohlc">
-      {#if rows[hover]}{$format.date(rows[hover][0])}
+      {#if rows[hover] && training}
+        {$format.clock(rows[hover][0])} · {$t('Спрос')} {$format.price(rows[hover][4])} ₽
+      {:else if rows[hover]}{$format.date(rows[hover][0])}
         {$format.clock(rows[hover][0]).slice(0, training ? 8 : 5)} · O {$format.price(rows[hover][1])} H {$format.price(
           rows[hover][2],
         )} L {$format.price(rows[hover][3])} C {$format.price(rows[hover][4])}
@@ -83,7 +88,7 @@
     </div>
     <svg
       role="img"
-      aria-label={$t('Свечи и лимитная цена заявки')}
+      aria-label={order ? $t('Свечи и лимитная цена заявки') : $t('Лучшая покупка · 1 с')}
       style="display:block"
       width="100%"
       height={H + 24}
@@ -139,12 +144,14 @@
       {/each}
       {#if Math.abs(lastY - line) > 22}
         <line x1="0" x2={W} y1={lastY} y2={lastY} stroke="#949eaf" stroke-dasharray="2 4" />
-        <rect width={gutter - 2} height="19" x={W} y={lastY - 10} rx="3" fill="#40434e" /><text
-          x={width - 5}
-          y={lastY + 3}
-          text-anchor="end"
-          fill="#fff"
-        >
+        <rect
+          width={gutter - 2}
+          height="19"
+          x={width - gutter}
+          y={lastY - 10}
+          rx="3"
+          fill="#40434e"
+        /><text x={width - 5} y={lastY + 3} text-anchor="end" fill="#fff">
           {$format.price(latest[4])}
         </text>
       {/if}
@@ -164,7 +171,13 @@
               stroke-width={level.index ? 1.6 : 2.5}
             />
             {#if x1 > 0}
-              <path d={'M ' + x1 + ' ' + (py - 5) + 'l5 5 -5 5 -5 -5 Z'} fill={level.color} />
+              <path
+                class="limit-marker"
+                stroke="#111113"
+                stroke-width="1.5"
+                d={'M ' + x1 + ' ' + (py - 5) + 'l5 5 -5 5 -5 -5 Z'}
+                fill={level.color}
+              />
             {/if}
             {#if segment.next && segment.until < until}
               <line
@@ -198,7 +211,7 @@
           {/each}
         </g>
       {/each}
-      {#if order.price}
+      {#if order?.price}
         <line
           x1="0"
           x2={W}
@@ -213,7 +226,15 @@
           {order.side === 'BUY' ? $t('ПОКУПКА') : $t('ПРОДАЖА')} · {order.qty}
           {$t('шт.')}
         </text>
-        <rect x={W} y={line - 11} width={gutter - 2} height="22" rx="4" fill={color} />
+        <rect
+          class="limit-price"
+          x={width - gutter}
+          y={line - 11}
+          width={gutter - 2}
+          height="22"
+          rx="4"
+          fill={color}
+        />
         <text x={width - 5} y={line + 4} text-anchor="end" fill="#101214" font-weight="bold">
           {$format.price(order.price)}
         </text>
@@ -349,12 +370,11 @@
     margin-top: 8px;
   }
   .ohlc {
-    height: 28px;
+    min-height: 28px;
     color: #999da9;
     font: 11px var(--mono);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 14px;
+    overflow-wrap: anywhere;
   }
   text {
     font: 11px var(--mono);

@@ -37,6 +37,10 @@
     .sort((a: any, b: any) =>
       archived ? 0 : Number(a.o.closed) - Number(b.o.closed) || +b.o.updated - +a.o.updated,
     )
+  $: waiting =
+    !historical && !demo && !entries.length && runs.length === 1 && runs[0].mode === 'Training'
+      ? runs[0]
+      : null
   $: opened = entries.filter((x: any) => !x.o.closed)
   $: visible =
     filter === 'all'
@@ -69,7 +73,31 @@
 </script>
 
 <div class="desk" class:historical bind:this={top}>
-  {#if pick}
+  {#if waiting}
+    <section class="panel pricechart waiting">
+      <div class="row heading">
+        <span class="ticker">{waiting.strategy.symbol}</span>
+        <span class="tag">{$t('Тренажёр')}</span>
+        <div class="spacer"></div>
+        <strong>{online && waiting.bid ? $format.price(waiting.bid) + ' ₽' : '—'}</strong>
+      </div>
+      <OrderChart run={waiting} order={null} siblings={[]} explain={() => {}} select={() => {}} />
+      {#if !online || waiting.phase === 'stale'}
+        <span class="amber">{$t('Снимок устарел')}</span>
+      {:else if waiting.phase === 'paused'}
+        <span>{$t('Робот на паузе.')}</span>
+      {:else if waiting.manual}
+        <span>{$t('Ручной режим · сигналы не исполняются')}</span>
+      {:else if waiting.warmup && !waiting.warmup.ready}
+        <label>
+          {$t('Прогрев')} · {waiting.warmup.count} / {waiting.warmup.target}
+          <progress value={waiting.warmup.count} max={waiting.warmup.target}></progress>
+        </label>
+      {:else if waiting.warmup?.ready}
+        <span>{$t('Робот ждёт сигнала. Заявок пока нет.')}</span>
+      {/if}
+    </section>
+  {:else if pick}
     <div class="overview">
       <section class="panel pricechart">
         <div class="row heading">
@@ -373,6 +401,18 @@
   }
   .heading strong {
     font: 19px var(--mono);
+  }
+  .waiting {
+    margin-bottom: 16px;
+    color: var(--muted);
+    font-size: 13px;
+    gap: 8px;
+  }
+  .waiting label {
+    margin: 0;
+  }
+  .waiting .heading {
+    color: #eee;
   }
   .pricechart {
     display: flex;

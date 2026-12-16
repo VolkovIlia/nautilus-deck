@@ -2343,3 +2343,38 @@ def test_alert_test_owner_confirmation_and_throttle(tmp_path, monkeypatch):
     assert post("alert_test", checked=True).status_code == 200
     monkeypatch.setattr(api, "demo", True)
     assert post("alert_test", checked=True).status_code == 409
+
+
+def test_long_state_path_preserves_emergency_commands(tmp_path, monkeypatch):
+    import json
+    import socket
+
+    from deck import runtime
+
+    home = tmp_path / ("стратегия-" * 8)
+    run = dict(id=str(uuid.uuid4()), mode="Training", phase="stale")
+    directory = home / run["id"]
+    directory.mkdir(parents=True)
+    monkeypatch.setattr(runtime, "state", home)
+    assert len(os.fsencode(directory / "control")) > 107
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as receiver:
+        # Worker binds from its own working directory.
+        with monkeypatch.context() as worker:
+            worker.chdir(directory)
+            receiver.bind("control")
+        receiver.settimeout(1)
+        for op in ("pause", "cancel", "stop"):
+            command = api.Command(id=str(uuid.uuid4()), op=op)
+            assert runtime.send(command, run) == {"phase": "sent"}
+            packet = json.loads(receiver.recv(4096))
+            assert (packet["op"], packet["id"]) == (op, command.id)
+    command = api.Command(id=str(uuid.uuid4()), op="stop")
+    with pytest.raises(api.HTTPException) as exc:
+        runtime.send(command, run)
+    assert exc.value.status_code == 409
+    assert (
+        runtime.db.execute(
+            "SELECT stage FROM dispatch WHERE id=?", (command.id,)
+        ).fetchone()[0]
+        == "unsent"
+    )

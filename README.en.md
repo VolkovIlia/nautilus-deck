@@ -1,6 +1,6 @@
 # Nautilus Deck
 
-[Русский](README.md) · [Offline demo](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.1/preview.html) · [License](LICENSE) · [Security](SECURITY.md)
+[Русский](README.md) · [Offline demo](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.2/preview.html) · [License](LICENSE) · [Security](SECURITY.md)
 
 Self-hosted, single-owner dashboard for [NautilusTrader](https://nautilustrader.io/) with a mobile layout, Russian and English UI, and support for the [MOEX and T-Bank fork](https://github.com/VolkovIlia/nautilus_trader/tree/f4e7f84d4dacefcf36c3fc287107fd5bd629a26e). Independent community project.
 
@@ -10,7 +10,7 @@ Self-hosted, single-owner dashboard for [NautilusTrader](https://nautilustrader.
 
 ## Explore orders offline
 
-Download [preview.html](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.1/preview.html), open it locally and choose English. Select an order to inspect the strategy decision, limit changes, fills and cancellation. The preview uses synthetic examples, works offline and cannot submit trades.
+Download [preview.html](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.2/preview.html), open it locally and choose English. Select an order to inspect the strategy decision, limit changes, fills and cancellation. The preview uses synthetic examples, works offline and cannot submit trades.
 
 ## Run locally
 

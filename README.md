@@ -1,6 +1,6 @@
 # Nautilus Deck
 
-[English](README.en.md) · [Скачать демо](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.1/preview.html) · [Релизы](https://github.com/VolkovIlia/nautilus-deck/releases) · [LGPL-3.0-only](LICENSE) · [Безопасность](SECURITY.md)
+[English](README.en.md) · [Скачать демо](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.2/preview.html) · [Релизы](https://github.com/VolkovIlia/nautilus-deck/releases) · [LGPL-3.0-only](LICENSE) · [Безопасность](SECURITY.md)
 
 Лёгкая веб-панель для одного владельца NautilusTrader. Первая интеграция рассчитана на [форк MOEX и Т-Банка](https://github.com/VolkovIlia/nautilus_trader/tree/f4e7f84d4dacefcf36c3fc287107fd5bd629a26e), акции TQBR и часовые свечи. Независимый проект, неофициальный интерфейс.
 
@@ -8,7 +8,7 @@
 
 [Просмотр заявок](#наглядный-просмотр-заявок-без-сервера) · [Гид по работе](docs/guide.md) · [Адаптеры](docs/adapters.md) · [Сервер и Raspberry Pi](docs/server.md) · [Интеграции и тестирование](docs/development.md) · [Нагрузка](docs/performance.md) · [Смартфон](docs/mobile.png) · [Оповещения](docs/guide.md#оповещения-вне-панели)
 
-В [автономном примере](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.1/preview.html) под графиком SBER выберите одну из трёх цен. Покупка исполнена частично, у одной продажи изменён лимит, другая отменена. [Вид на телефоне](docs/chart-mobile.png).
+В [автономном примере](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.2/preview.html) под графиком SBER выберите одну из трёх цен. Покупка исполнена частично, у одной продажи изменён лимит, другая отменена. [Вид на телефоне](docs/chart-mobile.png).
 
 ![Заявки одного робота на графике SBER в деморежиме](docs/chart-ru.png)
 
@@ -33,7 +33,7 @@ cd nautilus-deck
 
 ## Наглядный просмотр заявок без сервера
 
-Скачайте [preview.html](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.1/preview.html) и откройте в браузере. Внутри два набора данных. Демо показывает частичное исполнение. Бэктест содержит журнал из 10 нативных заявок на синтетических свечах. Выберите строку для разбора жизненного цикла заявки. Этот файл не подключается к брокеру, не содержит ключей и не отправляет команды.
+Скачайте [preview.html](https://github.com/VolkovIlia/nautilus-deck/releases/download/v0.1.0-beta.2/preview.html) и откройте в браузере. Внутри два набора данных. Демо показывает частичное исполнение. Бэктест содержит журнал из 10 нативных заявок на синтетических свечах. Выберите строку для разбора жизненного цикла заявки. Этот файл не подключается к брокеру, не содержит ключей и не отправляет команды.
 
 ## Чистая установка
 
